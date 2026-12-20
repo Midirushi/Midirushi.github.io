@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<meta name="description" content="Midirushi — AI 应用全栈开发 / 后端开发。专注 Agentic RAG、Agent Workflow 与高可用后端系统。" />
+<link rel="icon" href="data:," />
+<title>Midirushi — AI 应用全栈开发</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0f0d; --bg2:#0e1512; --panel:#101915; --panel2:#131f19;
+    --ink:#eef5f0; --muted:#9db3a8; --faint:#6d8579;
+    --line:rgba(159,216,190,.16); --line2:rgba(159,216,190,.32);
+    --mint:#7fe8b8; --mint-deep:#059669; --amber:#f5c542;
+    --chip:rgba(127,232,184,.08);
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f4f7f4; --bg2:#eaf1ec; --panel:#ffffff; --panel2:#f0f6f1;
+      --ink:#12211a; --muted:#4c6357; --faint:#7c9487;
+      --line:rgba(5,80,55,.14); --line2:rgba(5,80,55,.3);
+      --mint:#059669; --mint-deep:#047857; --amber:#b8860b;
+      --chip:rgba(5,150,105,.08);
+      --shadow:0 24px 50px rgba(20,60,45,.14);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  a{color:inherit}
+  button{font:inherit;cursor:pointer;min-height:2.25rem}
+  ::selection{background:var(--mint);color:#06251a}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+  /* ---------- nav ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:900;letter-spacing:.02em}
+  .brand img{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);display:block}
+  .brand small{font-family:"JetBrains Mono",monospace;font-weight:500;color:var(--faint);font-size:12px;letter-spacing:.08em}
+  nav.links{display:flex;gap:4px;align-items:center}
+  nav.links a{
+    text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;
+    padding:8px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center;
+  }
+  nav.links a:hover{color:var(--ink);background:var(--chip)}
+  nav.links a.gh{color:#06251a;background:var(--mint);font-weight:700}
+  @media (prefers-color-scheme: light){nav.links a.gh{color:#fff}}
+  nav.links a.gh:hover{background:var(--mint);opacity:.88;color:#06251a}
+  @media (max-width:640px){
+    nav.links a:not(.gh){display:none}
+    .brand small{display:none}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:72px 0 64px;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:72px 72px;
+    mask-image:radial-gradient(ellipse 90% 80% at 30% 20%,#000 30%,transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 80% at 30% 20%,#000 30%,transparent 75%);
+    opacity:.5;
+  }
+  #net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.5fr .9fr;gap:56px;align-items:center}
+  .status{
+    display:inline-flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);
+    border:1px solid var(--line2);border-radius:999px;padding:6px 14px 6px 11px;background:var(--chip);
+  }
+  .status i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px var(--chip);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  h1.name{
+    font-family:"Noto Serif SC",serif;font-weight:900;
+    font-size:clamp(46px,9vw,108px);line-height:1.02;margin:22px 0 6px;letter-spacing:.01em;
+  }
+  h1.name .dot{color:var(--mint)}
+  .roman{font-family:"JetBrains Mono",monospace;letter-spacing:.42em;font-size:13px;color:var(--faint);text-transform:uppercase}
+  .role{font-size:clamp(20px,3.4vw,28px);font-weight:700;margin:26px 0 0;line-height:1.45}
+  .role em{font-style:normal;color:var(--mint)}
+  .lede{color:var(--muted);max-width:34em;margin:16px 0 0;font-size:16px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;font-size:15px;
+    padding:12px 22px;border-radius:999px;min-height:48px;border:1px solid var(--line2);
+    transition:transform .18s ease,background .18s ease;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn.primary{background:var(--mint);color:#06251a;border-color:var(--mint)}
+  @media (prefers-color-scheme: light){.btn.primary{color:#fff}}
+  .btn.ghost{color:var(--ink);background:transparent}
+  .btn.ghost:hover{background:var(--chip)}
+  .btn svg{width:18px;height:18px;flex:none}
+
+  .idcard{
+    background:var(--panel);border:1px solid var(--line2);border-radius:20px;
+    padding:26px;box-shadow:var(--shadow);position:relative;
+  }
+  .idcard::after{content:"";position:absolute;top:18px;right:18px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+  .idcard img.avatar{width:104px;height:104px;border-radius:18px;border:1px solid var(--line2);display:block;background:#fff}
+  .idcard h2{margin:18px 0 2px;font-size:22px}
+  .idcard .handle{font-family:"JetBrains Mono",monospace;color:var(--mint);font-size:14px}
+  .facts{margin:20px 0 0;padding:18px 0 0;border-top:1px dashed var(--line2);display:grid;gap:11px}
+  .facts div{display:flex;justify-content:space-between;gap:16px;font-size:14px}
+  .facts dt{color:var(--faint);flex:none}
+  .facts dd{margin:0;text-align:right;font-weight:500}
+  @media (max-width:860px){
+    .hero{padding:48px 0 52px}
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .idcard{max-width:440px}
+  }
+
+  /* ---------- marquee ---------- */
+  .strip{border-block:1px solid var(--line);background:var(--bg2);overflow:hidden;padding:13px 0}
+  .strip-track{display:flex;gap:0;width:max-content;animation:slide 36s linear infinite}
+  .strip span{
+    font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.14em;color:var(--muted);
+    padding:0 20px;white-space:nowrap;display:inline-flex;align-items:center;gap:40px;
+  }
+  .strip span::after{content:"";width:6px;height:6px;background:var(--mint);border-radius:1px;transform:rotate(45deg)}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  section{padding:84px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:40px;flex-wrap:wrap}
+  .sec-head .no{font-family:"JetBrains Mono",monospace;color:var(--mint);font-size:14px;font-weight:700}
+  .sec-head h2{font-family:"Noto Serif SC",serif;font-size:clamp(30px,5vw,42px);margin:0;font-weight:900;letter-spacing:.03em}
+  .sec-head p{margin:0;color:var(--faint);font-size:14px}
+  .sec-head .rule{flex:1;height:1px;background:var(--line);min-width:40px;align-self:center}
+
+  /* projects */
+  .proj{
+    display:grid;grid-template-columns:88px 1fr auto;gap:26px;align-items:start;
+    padding:34px 10px;border-top:1px solid var(--line);text-decoration:none;
+    transition:background .2s ease,padding-left .2s ease;border-radius:4px;
+  }
+  .proj:last-of-type{border-bottom:1px solid var(--line)}
+  a.proj:hover{background:var(--panel);padding-left:20px}
+  .proj .idx{font-family:"Noto Serif SC",serif;font-size:44px;font-weight:900;color:transparent;-webkit-text-stroke:1.5px var(--mint);line-height:1.1}
+  .proj h3{margin:0 0 8px;font-size:clamp(20px,3vw,25px);line-height:1.4}
+  .proj p{margin:0;color:var(--muted);max-width:44em;font-size:15px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .tags li{
+    list-style:none;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mint);
+    border:1px solid var(--line2);background:var(--chip);padding:4px 11px;border-radius:999px;
+  }
+  .tags{padding:0}
+  .proj .go{
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);
+    display:grid;place-items:center;color:var(--muted);flex:none;margin-top:4px;
+  }
+  a.proj:hover .go{background:var(--mint);color:#06251a;border-color:var(--mint)}
+  .proj .go svg{width:18px;height:18px}
+  @media (max-width:640px){
+    .proj{grid-template-columns:52px 1fr;gap:16px;padding:28px 2px}
+    .proj .idx{font-size:32px}
+    .proj .go{display:none}
+    a.proj:hover{padding-left:8px}
+  }
+
+  /* repos */
+  .repos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .repo{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;
+    text-decoration:none;display:flex;flex-direction:column;gap:10px;
+    transition:transform .2s ease,border-color .2s ease;
+  }
+  .repo:hover{transform:translateY(-4px);border-color:var(--line2)}
+  .repo .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .repo .rname{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:16px;color:var(--mint);word-break:break-all}
+  .repo .arrow{color:var(--faint);flex:none}
+  .repo:hover .arrow{color:var(--mint)}
+  .repo p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
+  .repo .meta{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--faint);font-family:"JetBrains Mono",monospace}
+  .lang{display:inline-flex;align-items:center;gap:7px}
+  .lang i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .lang .java{background:#e08a3c}.lang .py{background:#4b8bbe}.lang .md{background:#9db3a8}
+  @media (max-width:720px){.repos{grid-template-columns:1fr}}
+
+  /* stack */
+  .stack{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .stack .group{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+  .stack h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:10px}
+  .stack h3::before{content:"";width:8px;height:8px;background:var(--amber);border-radius:2px;transform:rotate(45deg);flex:none}
+  .stack .en{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin:0 0 16px 18px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
+  .chips li{list-style:none;font-size:13.5px;font-weight:500;border:1px solid var(--line);background:var(--bg2);padding:6px 13px;border-radius:999px}
+  @media (max-width:860px){.stack{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.stack{grid-template-columns:1fr}}
+
+  footer{margin-top:84px;border-top:1px solid var(--line);padding:38px 0 52px}
+  .foot{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+  .foot .sig{font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px}
+  .foot p{margin:4px 0 0;color:var(--faint);font-size:13.5px}
+  .foot a.ghlink{
+    display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;font-size:14.5px;
+    border:1px solid var(--line2);border-radius:999px;padding:11px 20px;min-height:44px;
+  }
+  .foot a.ghlink:hover{background:var(--chip)}
+  .foot a.ghlink svg{width:18px;height:18px}
+
+  /* visible by default; animation only plays once scrolled into view */
+  .reveal.in{animation:rise .7s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .strip-track{animation:none}
+    .status i{animation:none}
+    .reveal.in{animation:none}
+    .btn,.repo,.proj{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <img src="data:image/png;base64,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" alt="Midirushi 的 GitHub 头像" width="32" height="32" />
+      Midirushi
+    </a>
+    <nav class="links" aria-label="站内导航">
+      <a href="#projects">项目</a>
+      <a href="#repos">开源仓库</a>
+      <a href="#stack">技术栈</a>
+      <a class="gh" href="https://github.com/Midirushi" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <canvas id="net" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+      <div>
+        <span class="status"><i></i>Agent 系统 · 高并发后端</span>
+        <h1 class="name">Midirushi<span class="dot">.</span></h1>
+        <p class="role">AI 应用全栈开发 / 后端开发<br />把大模型做成<em>能跑、能查、能交付</em>的系统。</p>
+        <p class="lede">专注 Agentic RAG 与 Agent Workflow：自主决策、智能路由、工具调用、多层记忆；同时用 Java / Go 把后端做扎实——高并发、中间件、容器化，一条链路走到底。</p>
+        <div class="cta">
+          <a class="btn primary" href="#projects">看代表项目
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m0 0 6-6m-6 6-6-6"/></svg>
+          </a>
+          <a class="btn ghost" href="https://github.com/Midirushi" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28.41.36.78 1.06 0 2.15v3.19c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            github.com/Midirushi
+          </a>
+        </div>
+      </div>
+
+      <aside class="idcard" aria-label="开发者名片">
+        <img class="avatar" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkCAIAAADxLsZiAAAMYklEQVR4nOzWoQ2AUBBEQUJOURANURcNUc0pNGqDhRDMzzy1FUy2unuSpNGbM2AHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sHuEXWX83n4emZJ0ty1rpmfn2Xl2np1n9+3ZwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwe4Ndhc7dTAAAACAQMzfukcYN4nBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHezi2B072MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sINdHLtjN3br0AYAAARiYNh/2R8BhUAiSc51gkudnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbM7nl0lmXZ2zs7ZOTtn5+ycnbNzdp/PDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnaw29g1+3VMBEAIQ1GwueoEYQhdGEIQNVUMMEOKsKkwwJv9ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZEd2ZJcouy8e12+sGc861/8WT+cyzj86/kdmrBlrxpqxZqwZa8aasWZslRkrdmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmIndmInds/FbrNbBwMAAAAIxPyte4RxsxjZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZkR3ZxWV32Y2dOhgAAABAIOZv3SOMm8RgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnZx7I7d2K2DEgAAEAiC2L/sRfBlBw/mtwmGdXbOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZOTtn5+ycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zs7ZObs3ZzdJrp2ds3N2zs7ZOTtn5+ycXfPZwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAc72MEOdrCDHexgBzvYwQ52sIMd7GAHO9jBDnawgx3sYAe7TuycnbNzds7O2Tk7Z+fsnJ2zc3bOztk5O2fn7Jyds3N2zq7x7HYAGrMUvX/WmQgAAAAASUVORK5CYII=" alt="Midirushi 的 GitHub 头像" width="104" height="104" />
+        <h2>Midirushi</h2>
+        <div class="handle">@Midirushi</div>
+        <dl class="facts">
+          <div><dt>方向</dt><dd>AI 应用全栈 / 后端</dd></div>
+          <div><dt>主攻</dt><dd>Agentic RAG · Agent Workflow</dd></div>
+          <div><dt>联系</dt><dd><a href="https://github.com/Midirushi" target="_blank" rel="noopener" style="color:var(--mint);text-decoration:none;font-weight:700">GitHub 主页 ↗</a></dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+
+  <div class="strip" aria-hidden="true">
+    <div class="strip-track" id="stripTrack">
+      <span>AGENTIC RAG</span><span>TOOL CALLING</span><span>REACT</span><span>LANGGRAPH</span><span>SPRING BOOT</span><span>FASTAPI</span><span>KAFKA</span><span>REDIS</span><span>ELASTICSEARCH</span><span>DOCKER</span>
+    </div>
+  </div>
+
+  <!-- ================= PROJECTS ================= -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="no">01</span><h2>代表项目</h2><span class="rule"></span><p>Selected Work</p>
+      </div>
+
+      <article class="proj reveal">
+        <div class="idx">壹</div>
+        <div>
+          <h3>林业知识智能问答与 Agentic RAG 平台</h3>
+          <p>面向林业领域知识的智能问答系统：Agent 自主判断问题类型并智能路由，检索时结合向量搜索与空间数据查询，配合工具调用与多层记忆给出可溯源的回答，并支持效果评估与运行观测。</p>
+          <ul class="tags"><li>Agentic RAG</li><li>智能路由</li><li>Tool Calling</li><li>多层记忆</li><li>空间数据</li></ul>
+        </div>
+        <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
+      </article>
+
+      <article class="proj reveal">
+        <div class="idx">贰</div>
+        <div>
+          <h3>无人机光伏电站智能巡检平台</h3>
+          <p>把无人机巡检从「飞一圈、看照片」变成一条自动化流水线：巡检任务调度、航线与影像数据管理、缺陷识别结果汇聚，让电站运维人员直接拿到可定位、可追踪的巡检结论。</p>
+          <ul class="tags"><li>任务调度</li><li>影像数据</li><li>缺陷识别</li><li>后端平台</li></ul>
+        </div>
+        <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
+      </article>
+
+      <a class="proj reveal" href="https://token-mart.world/" target="_blank" rel="noopener">
+        <div class="idx">叁</div>
+        <div>
+          <h3>大模型 API 聚合平台 Token-Mart</h3>
+          <p>一个密钥接入多家厂商的大模型：统一 OpenAI 兼容接口、模型广场与价格透明、用量与额度管理。负责平台的开发与运维，把上游供应商的差异收敛成一个稳定的入口。</p>
+          <ul class="tags"><li>API 聚合</li><li>OpenAI 兼容</li><li>高并发</li><li>平台运维</li></ul>
+        </div>
+        <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7m0 0H8m9 0v9"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= REPOS ================= -->
+  <section id="repos">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="no">02</span><h2>开源仓库</h2><span class="rule"></span><p>github.com/Midirushi</p>
+      </div>
+      <div class="repos">
+        <a class="repo reveal" href="https://github.com/Midirushi/Agentic-RAG" target="_blank" rel="noopener">
+          <div class="top"><span class="rname">Agentic-RAG</span><span class="arrow">↗</span></div>
+          <p>企业级知识问答系统：具备自主决策、智能路由、工具调用、多层记忆，可评估、可观测。</p>
+          <div class="meta"><span class="lang"><i class="java"></i>Java</span><span>RAG · Agent</span></div>
+        </a>
+        <a class="repo reveal" href="https://github.com/Midirushi/GeoRAG-" target="_blank" rel="noopener">
+          <div class="top"><span class="rname">GeoRAG-</span><span class="arrow">↗</span></div>
+          <p>地理空间增强 RAG：为地点、区域、时空事件等地理实体提供存储、检索与问答，向量搜索结合空间数据库。</p>
+          <div class="meta"><span class="lang"><i class="py"></i>Python</span><span>Geo · RAG</span></div>
+        </a>
+        <a class="repo reveal" href="https://github.com/Midirushi/Java-learning-hub" target="_blank" rel="noopener">
+          <div class="top"><span class="rname">Java-learning-hub</span><span class="arrow">↗</span></div>
+          <p>Java 八股文实践项目：把面试高频知识点落成可运行的代码，边写边验证，而不是只背结论。</p>
+          <div class="meta"><span class="lang"><i class="java"></i>Java</span><span>学习 · 实践</span></div>
+        </a>
+        <a class="repo reveal" href="https://github.com/Midirushi/code-review-skill" target="_blank" rel="noopener">
+          <div class="top"><span class="rname">code-review-skill</span><span class="arrow">↗</span></div>
+          <p>提交前 Code Review 检查清单：把代码自查沉淀成一套可复用的流程，提交之前先过一遍。</p>
+          <div class="meta"><span class="lang"><i class="md"></i>Skill</span><span>工程习惯</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STACK ================= -->
+  <section id="stack">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="no">03</span><h2>技术栈</h2><span class="rule"></span><p>Toolbox</p>
+      </div>
+      <div class="stack">
+        <div class="group reveal">
+          <h3>语言与后端</h3><p class="en">Languages &amp; Backend</p>
+          <ul class="chips"><li>Java</li><li>Go</li><li>Python</li><li>Spring Boot</li><li>FastAPI</li></ul>
+        </div>
+        <div class="group reveal">
+          <h3>AI 与 Agent</h3><p class="en">AI &amp; Agents</p>
+          <ul class="chips"><li>RAG</li><li>ReAct</li><li>Tool Calling</li><li>LangGraph</li><li>Agent Workflow</li></ul>
+        </div>
+        <div class="group reveal">
+          <h3>数据与中间件</h3><p class="en">Data &amp; Middleware</p>
+          <ul class="chips"><li>MySQL</li><li>Redis</li><li>Kafka</li><li>Elasticsearch</li></ul>
+        </div>
+        <div class="group reveal">
+          <h3>前端</h3><p class="en">Frontend</p>
+          <ul class="chips"><li>React</li><li>TypeScript</li><li>微信小程序</li></ul>
+        </div>
+        <div class="group reveal">
+          <h3>交付与运维</h3><p class="en">Delivery &amp; Ops</p>
+          <ul class="chips"><li>Docker</li><li>Linux</li><li>Git / GitHub</li></ul>
+        </div>
+        <div class="group reveal">
+          <h3>工作方式</h3><p class="en">How I Work</p>
+          <ul class="chips"><li>先跑通再优化</li><li>可评估可观测</li><li>提交前自查</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="sig">Midirushi</div>
+      <p>AI 应用全栈开发 / 后端开发 — 把大模型做成能交付的系统。</p>
+    </div>
+    <a class="ghlink" href="https://github.com/Midirushi" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28.41.36.78 1.06 0 2.15v3.19c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      在 GitHub 找我
+    </a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* marquee: duplicate track for seamless loop */
+  var track = document.getElementById("stripTrack");
+  if (track) track.innerHTML += track.innerHTML;
+
+  /* scroll reveal */
+  var els = document.querySelectorAll(".reveal");
+  if (reduced || !("IntersectionObserver" in window)) {
+    els.forEach(function(el){ el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function(el){ io.observe(el); });
+  }
+
+  /* hero agent-network canvas */
+  var canvas = document.getElementById("net");
+  if (canvas && !reduced) {
+    var ctx = canvas.getContext("2d");
+    var nodes = [], W = 0, H = 0, raf = null;
+    var dark = !window.matchMedia("(prefers-color-scheme: light)").matches;
+    function resize(){
+      var r = canvas.parentElement.getBoundingClientRect();
+      W = canvas.width = Math.floor(r.width);
+      H = canvas.height = Math.floor(r.height);
+      var count = Math.min(46, Math.max(18, Math.floor(W / 26)));
+      nodes = [];
+      for (var i = 0; i < count; i++) {
+        nodes.push({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+          r: Math.random() * 1.8 + 1
+        });
+      }
+    }
+    function draw(){
+      ctx.clearRect(0, 0, W, H);
+      var line = dark ? "rgba(127,232,184," : "rgba(5,150,105,";
+      for (var i = 0; i < nodes.length; i++) {
+        var a = nodes[i];
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1;
+        if (a.y < 0 || a.y > H) a.vy *= -1;
+        for (var j = i + 1; j < nodes.length; j++) {
+          var b = nodes[j];
+          var dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < 150 * 150) {
+            ctx.strokeStyle = line + (0.16 * (1 - Math.sqrt(d2) / 150)) + ")";
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = line + "0.55)";
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    }
+    resize(); draw();
+    var t;
+    window.addEventListener("resize", function(){
+      clearTimeout(t); t = setTimeout(resize, 180);
+    });
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden) { cancelAnimationFrame(raf); }
+      else { draw(); }
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
